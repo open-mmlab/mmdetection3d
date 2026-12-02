@@ -180,6 +180,8 @@ python tools/create_data.py nuscenes --root-path ./data/nuscenes --out-dir ./dat
 
 **Tips**:
 
+- **nuScenes-mini / Single Split**. If you are preparing the `v1.0-mini` dataset or only one split (`v1.0-trainval` or `v1.0-test`), specify `--version` explicitly (for example, `--version v1.0-mini`).
+
 - **Ready-made Annotations**. We have also provided NuScenes data annotation files generated offline [here](#summary-of-annotation-files). You could download them and place them under `data/nuscenes/`. However, if you want to use `ObjectSample` Augmentation in LiDAR-based detection methods, you should additionally generate groundtruth database files and annotations.
 
 ```bash
