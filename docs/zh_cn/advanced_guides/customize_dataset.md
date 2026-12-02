@@ -198,10 +198,33 @@ mmdetection3d
 
 ### 数据转换
 
-按照我们的说明准备好原始数据后，您可以直接使用以下命令生成训练/验证信息文件。
+`tools/create_data.py` 仅支持内置数据集（`kitti`、`nuscenes`、`waymo`、`lyft`、`scannet`、`s3dis`、`sunrgbd`、`semantickitti`），不直接支持 `custom` 参数。要生成自定义数据集的 `custom_infos_train.pkl` 和 `custom_infos_val.pkl`，您可以采用以下任一方式：
 
-```bash
-python tools/create_data.py custom --root-path ./data/custom --out-dir ./data/custom --extra-tag custom
+1. 将原始数据转换为已支持的格式（如 KITTI），然后对对应数据集运行 `tools/create_data.py`（例如 `python tools/create_data.py kitti --root-path ./data/kitti --out-dir ./data/kitti --extra-tag kitti`）；或者
+2. 参考 `tools/dataset_converters/` 编写转换脚本，按照 `Det3DDataset` 所需的格式导出包含 `metainfo` 和 `data_list` 的 `.pkl` 文件：
+
+```python
+info = {
+    'metainfo': {
+        'categories': {'Pedestrian': 0, 'Cyclist': 1, 'Car': 2},
+        'dataset': 'custom',
+    },
+    'data_list': [
+        {
+            'sample_idx': 0,
+            'lidar_points': {
+                'lidar_path': '000000.bin',
+                'num_pts_feats': 4,
+            },
+            'instances': [
+                {
+                    'bbox_3d': [1.23, 1.42, 0.23, 3.96, 1.65, 1.55, 1.56],
+                    'bbox_label_3d': 2,
+                },
+            ],
+        },
+    ],
+}
 ```
 
 ## 自定义数据集示例

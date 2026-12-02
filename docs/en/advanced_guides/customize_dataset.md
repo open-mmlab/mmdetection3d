@@ -198,10 +198,33 @@ mmdetection3d
 
 ### Data Converter
 
-Once you prepared the raw data following our instruction, you can directly use the following command to generate training/validation information files.
+`tools/create_data.py` only supports built-in datasets (`kitti`, `nuscenes`, `waymo`, `lyft`, `scannet`, `s3dis`, `sunrgbd`, `semantickitti`) and does not support `custom` directly. To generate `custom_infos_train.pkl` and `custom_infos_val.pkl` for your dataset, either:
 
-```bash
-python tools/create_data.py custom --root-path ./data/custom --out-dir ./data/custom --extra-tag custom
+1. Convert your raw dataset into a supported format (such as KITTI) and run `tools/create_data.py` for that format (for example, `python tools/create_data.py kitti --root-path ./data/kitti --out-dir ./data/kitti --extra-tag kitti`), or
+2. Write a conversion script (referencing `tools/dataset_converters/`) that dumps `.pkl` files containing `metainfo` and `data_list` in the format expected by `Det3DDataset`:
+
+```python
+info = {
+    'metainfo': {
+        'categories': {'Pedestrian': 0, 'Cyclist': 1, 'Car': 2},
+        'dataset': 'custom',
+    },
+    'data_list': [
+        {
+            'sample_idx': 0,
+            'lidar_points': {
+                'lidar_path': '000000.bin',
+                'num_pts_feats': 4,
+            },
+            'instances': [
+                {
+                    'bbox_3d': [1.23, 1.42, 0.23, 3.96, 1.65, 1.55, 1.56],
+                    'bbox_label_3d': 2,
+                },
+            ],
+        },
+    ],
+}
 ```
 
 ## An example of customized dataset
