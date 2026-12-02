@@ -265,6 +265,18 @@ def semantickitti_data_prep(info_prefix, out_dir):
         info_prefix, out_dir)
 
 
+def _resolve_nuscenes_versions(version):
+    """Resolve CLI version argument into nuScenes split version names."""
+    if version == 'v1.0':
+        return ('v1.0-trainval', 'v1.0-test')
+    if version in ('v1.0-trainval', 'v1.0-test', 'v1.0-mini'):
+        return (version, )
+    raise ValueError(
+        f'Unsupported nuScenes version {version!r}. '
+        "Expected one of 'v1.0', 'v1.0-trainval', "
+        "'v1.0-test', or 'v1.0-mini'.")
+
+
 parser = argparse.ArgumentParser(description='Data converter arg parser')
 parser.add_argument('dataset', metavar='kitti', help='name of the dataset')
 parser.add_argument(
@@ -335,42 +347,29 @@ if __name__ == '__main__':
                 version=args.version,
                 out_dir=args.out_dir,
                 with_plane=args.with_plane)
-    elif args.dataset == 'nuscenes' and args.version != 'v1.0-mini':
+    elif args.dataset == 'nuscenes':
         if args.only_gt_database:
             create_groundtruth_database('NuScenesDataset', args.root_path,
                                         args.extra_tag,
                                         f'{args.extra_tag}_infos_train.pkl')
         else:
-            train_version = f'{args.version}-trainval'
-            nuscenes_data_prep(
-                root_path=args.root_path,
-                info_prefix=args.extra_tag,
-                version=train_version,
-                dataset_name='NuScenesDataset',
-                out_dir=args.out_dir,
-                max_sweeps=args.max_sweeps)
-            test_version = f'{args.version}-test'
-            nuscenes_data_prep(
-                root_path=args.root_path,
-                info_prefix=args.extra_tag,
-                version=test_version,
-                dataset_name='NuScenesDataset',
-                out_dir=args.out_dir,
-                max_sweeps=args.max_sweeps)
-    elif args.dataset == 'nuscenes' and args.version == 'v1.0-mini':
-        if args.only_gt_database:
-            create_groundtruth_database('NuScenesDataset', args.root_path,
-                                        args.extra_tag,
-                                        f'{args.extra_tag}_infos_train.pkl')
-        else:
-            train_version = f'{args.version}'
-            nuscenes_data_prep(
-                root_path=args.root_path,
-                info_prefix=args.extra_tag,
-                version=train_version,
-                dataset_name='NuScenesDataset',
-                out_dir=args.out_dir,
-                max_sweeps=args.max_sweeps)
+            versions = _resolve_nuscenes_versions(args.version)
+            if (args.version == 'v1.0'
+                    and not osp.exists(
+                        osp.join(args.root_path, 'v1.0-trainval'))
+                    and osp.exists(osp.join(args.root_path, 'v1.0-mini'))):
+                raise FileNotFoundError(
+                    "Database version 'v1.0-trainval' not found in "
+                    f"{args.root_path!r}, found 'v1.0-mini' instead. "
+                    "Pass '--version v1.0-mini' to prepare the mini dataset.")
+            for version in versions:
+                nuscenes_data_prep(
+                    root_path=args.root_path,
+                    info_prefix=args.extra_tag,
+                    version=version,
+                    dataset_name='NuScenesDataset',
+                    out_dir=args.out_dir,
+                    max_sweeps=args.max_sweeps)
     elif args.dataset == 'waymo':
         waymo_data_prep(
             root_path=args.root_path,

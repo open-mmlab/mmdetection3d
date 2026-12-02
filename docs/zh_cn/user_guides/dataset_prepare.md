@@ -143,6 +143,8 @@ python tools/create_data.py nuscenes --root-path ./data/nuscenes --out-dir ./dat
 
 **小贴士**：
 
+- **nuScenes-mini / 单个划分**：如果您准备的是 `v1.0-mini` 数据集或单个划分（`v1.0-trainval` 或 `v1.0-test`），请显式指定 `--version` 参数（例如 `--version v1.0-mini`）。
+
 - **现成的标注文件**：我们已经提供了离线处理好的 [NuScenes 标注文件](#数据集标注文件列表)。您直接下载他们并放到 `data/nuscenes/` 目录下。然而，如果你想在点云检测方法中使用 `ObjectSample` 这一数据增强，你可以再额外使用以下命令来生成物体标注框数据库：
 
 ```bash

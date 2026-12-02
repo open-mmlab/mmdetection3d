@@ -38,6 +38,12 @@ To prepare these files for nuScenes, run the following command:
 python tools/create_data.py nuscenes --root-path ./data/nuscenes --out-dir ./data/nuscenes --extra-tag nuscenes
 ```
 
+If you are using the `v1.0-mini` dataset or only one split (`v1.0-trainval` or `v1.0-test`), pass `--version` explicitly:
+
+```bash
+python tools/create_data.py nuscenes --root-path ./data/nuscenes --out-dir ./data/nuscenes --extra-tag nuscenes --version v1.0-mini
+```
+
 The folder structure after processing should be as below.
 
 ```

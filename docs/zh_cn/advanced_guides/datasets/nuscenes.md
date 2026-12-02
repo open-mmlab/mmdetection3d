@@ -37,6 +37,12 @@ mmdetection3d
 python tools/create_data.py nuscenes --root-path ./data/nuscenes --out-dir ./data/nuscenes --extra-tag nuscenes
 ```
 
+如果您使用的是 `v1.0-mini` 数据集，或者只准备单个划分（`v1.0-trainval` 或 `v1.0-test`），请显式指定 `--version` 参数：
+
+```bash
+python tools/create_data.py nuscenes --root-path ./data/nuscenes --out-dir ./data/nuscenes --extra-tag nuscenes --version v1.0-mini
+```
+
 处理后的文件夹结构应该如下。
 
 ```
